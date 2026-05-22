@@ -145,61 +145,6 @@
   }
 
   // ============================================================
-  //  Contact Form (Formspree)
-  // ============================================================
-  var contactForm = document.getElementById('contactForm');
-  var formSubmit = document.getElementById('formSubmit');
-  var toast = document.getElementById('toast');
-
-  function showToast(message, type) {
-    toast.textContent = message;
-    toast.className = 'toast ' + (type || '');
-    // Force reflow to restart transition
-    void toast.offsetWidth;
-    toast.classList.add('show');
-
-    clearTimeout(toast._timeout);
-    toast._timeout = setTimeout(function () {
-      toast.classList.remove('show');
-    }, 4000);
-  }
-
-  if (contactForm) {
-    contactForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      // Set loading state
-      formSubmit.classList.add('loading');
-      formSubmit.disabled = true;
-
-      var formData = new FormData(contactForm);
-
-      fetch(contactForm.getAttribute('action'), {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json',
-        },
-      })
-        .then(function (response) {
-          if (response.ok) {
-            showToast('Message sent successfully! / 消息发送成功！', 'success');
-            contactForm.reset();
-          } else {
-            throw new Error('Form submission failed');
-          }
-        })
-        .catch(function () {
-          showToast('Failed to send. Please try email directly. / 发送失败，请直接邮箱联系。', 'error');
-        })
-        .finally(function () {
-          formSubmit.classList.remove('loading');
-          formSubmit.disabled = false;
-        });
-    });
-  }
-
-  // ============================================================
   //  Scroll Reveal Animation
   // ============================================================
   var observerOptions = {
@@ -217,7 +162,7 @@
   }, observerOptions);
 
   var animTargets = document.querySelectorAll(
-    '.skill-card, .timeline-content, .lang-item, .interest-card, .contact-card, .about-content, .contact-form'
+    '.skill-card, .timeline-content, .lang-item, .interest-card, .contact-card, .about-content'
   );
   animTargets.forEach(function (el) {
     observer.observe(el);

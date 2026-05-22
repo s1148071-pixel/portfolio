@@ -21,7 +21,9 @@
 <body class="lang-zh">
   <nav class="navbar">
     <div class="container nav-inner">
-      <a href="#hero" class="nav-logo">DY</a>
+      <a href="#hero" class="nav-logo">
+        <img src="assets/logo.png" alt="DY" class="logo-img">
+      </a>
       <ul class="nav-links">
         <li><a href="#about" data-nav="about"><span class="zh">关于</span><span class="en">About</span></a></li>
         <li><a href="#skills" data-nav="skills"><span class="zh">技能</span><span class="en">Skills</span></a></li>
@@ -118,7 +120,7 @@
         </div>
         <div class="skill-card">
           <div class="skill-icon">🤖</div>
-          <h3>AI / LLM 开发</h3>
+          <h3><span class="zh">AI / LLM 开发</span><span class="en">AI / LLM Development</span></h3>
           <p class="zh">Prompt Engineering、LangChain、AI 产品开发</p>
           <p class="en">Prompt Engineering, LangChain, AI product development</p>
         </div>
@@ -263,40 +265,6 @@
         <span class="en">Contact</span>
       </h2>
 
-      <!-- Contact Form -->
-      <div class="contact-form-section">
-        <form id="contactForm" class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-          <div class="form-group">
-            <label for="formName">
-              <span class="zh">姓名</span>
-              <span class="en">Name</span>
-            </label>
-            <input type="text" id="formName" name="name" required placeholder="Your name">
-          </div>
-          <div class="form-group">
-            <label for="formEmail">
-              <span class="zh">邮箱</span>
-              <span class="en">Email</span>
-            </label>
-            <input type="email" id="formEmail" name="email" required placeholder="your@email.com">
-          </div>
-          <div class="form-group">
-            <label for="formMessage">
-              <span class="zh">留言</span>
-              <span class="en">Message</span>
-            </label>
-            <textarea id="formMessage" name="message" required placeholder="Your message here..."></textarea>
-          </div>
-          <button type="submit" class="form-submit" id="formSubmit">
-            <span class="spinner"></span>
-            <span class="submit-text">
-              <span class="zh">发送消息</span>
-              <span class="en">Send Message</span>
-            </span>
-          </button>
-        </form>
-      </div>
-
       <div class="contact-grid">
         <a href="mailto:2389997269@qq.com" class="contact-card">
           <div class="contact-icon">📧</div>
@@ -334,9 +302,6 @@
       <p>&copy; 2026 袁闻骏 Donovan Yuan. <span class="zh">保留所有权利。</span><span class="en">All rights reserved.</span></p>
     </div>
   </footer>
-
-  <!-- Toast notification -->
-  <div id="toast" class="toast"></div>
 
   <script src="js/main.js"></script>
 </body>
