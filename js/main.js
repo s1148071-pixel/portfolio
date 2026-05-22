@@ -1,19 +1,43 @@
 (function () {
   'use strict';
 
-  // ===== Language Toggle =====
-  const langToggle = document.getElementById('langToggle');
-  const body = document.body;
+  var body = document.body;
+  var navbar = document.querySelector('.navbar');
 
-  // Initialize language from localStorage, default Chinese
-  const savedLang = localStorage.getItem('site-lang') || 'zh';
-  setLanguage(savedLang);
+  // ============================================================
+  //  Theme Toggle (Dark / Light Mode)
+  // ============================================================
+  var themeToggle = document.getElementById('themeToggle');
 
-  langToggle.addEventListener('click', function () {
-    const next = body.classList.contains('lang-en') ? 'zh' : 'en';
-    setLanguage(next);
-    localStorage.setItem('site-lang', next);
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeToggle.innerHTML = theme === 'dark' ? '☀️' : '🌙';
+    themeToggle.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+
+  var savedTheme = localStorage.getItem('site-theme') || 'light';
+  // Check for OS preference if no saved preference
+  if (!localStorage.getItem('site-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    savedTheme = 'dark';
+  }
+  setTheme(savedTheme);
+
+  // Enable smooth transitions AFTER initial theme is set (avoids flash on load)
+  requestAnimationFrame(function () {
+    body.classList.add('theme-ready');
   });
+
+  themeToggle.addEventListener('click', function () {
+    var current = document.documentElement.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    localStorage.setItem('site-theme', next);
+  });
+
+  // ============================================================
+  //  Language Toggle (Chinese / English)
+  // ============================================================
+  var langToggle = document.getElementById('langToggle');
 
   function setLanguage(lang) {
     body.classList.remove('lang-zh', 'lang-en');
@@ -22,40 +46,32 @@
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   }
 
-  // ===== Mobile Menu =====
-  const menuBtn = document.querySelector('.mobile-menu-btn');
-  const navLinks = document.querySelector('.nav-links');
+  var savedLang = localStorage.getItem('site-lang') || 'zh';
+  setLanguage(savedLang);
 
-  if (menuBtn && navLinks) {
-    menuBtn.addEventListener('click', function () {
-      navLinks.classList.toggle('active');
-      menuBtn.classList.toggle('open');
-    });
+  langToggle.addEventListener('click', function () {
+    var next = body.classList.contains('lang-en') ? 'zh' : 'en';
+    setLanguage(next);
+    localStorage.setItem('site-lang', next);
+  });
 
-    // Close menu on link click
-    navLinks.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        navLinks.classList.remove('active');
-        menuBtn.classList.remove('open');
-      });
-    });
+  // ============================================================
+  //  Navbar Show/Hide on Scroll
+  // ============================================================
+  var lastScrollY = window.pageYOffset;
+  var scrollTicking = false;
 
-    // Close menu on outside click
-    document.addEventListener('click', function (e) {
-      if (!menuBtn.contains(e.target) && !navLinks.contains(e.target)) {
-        navLinks.classList.remove('active');
-        menuBtn.classList.remove('open');
-      }
-    });
-  }
+  function updateNavbarVisibility() {
+    var scrollY = window.pageYOffset;
 
-  // ===== Navbar Scroll Effect =====
-  const navbar = document.querySelector('.navbar');
-  let lastScrollY = 0;
+    // Only hide when scrolled past hero (past ~400px) and scrolling down
+    if (scrollY > 400 && scrollY > lastScrollY + 6) {
+      navbar.classList.add('hidden');
+    } else if (scrollY < lastScrollY - 6 || scrollY <= 64) {
+      navbar.classList.remove('hidden');
+    }
 
-  window.addEventListener('scroll', function () {
-    const scrollY = window.scrollY;
-
+    // Scrolled shadow
     if (scrollY > 50) {
       navbar.classList.add('scrolled');
     } else {
@@ -63,17 +79,27 @@
     }
 
     lastScrollY = scrollY;
-  });
+    scrollTicking = false;
+  }
 
-  // ===== Active Nav Link on Scroll =====
-  const sections = document.querySelectorAll('section[id], header[id]');
-  const navItems = document.querySelectorAll('.nav-links a[data-nav]');
+  window.addEventListener('scroll', function () {
+    if (!scrollTicking) {
+      requestAnimationFrame(updateNavbarVisibility);
+      scrollTicking = true;
+    }
+  }, { passive: true });
+
+  // ============================================================
+  //  Active Nav Link on Scroll
+  // ============================================================
+  var sections = document.querySelectorAll('section[id], header[id]');
+  var navItems = document.querySelectorAll('.nav-links a[data-nav]');
 
   function updateActiveNav() {
-    let current = '';
+    var current = '';
     sections.forEach(function (section) {
-      const top = section.offsetTop - 100;
-      if (window.scrollY >= top) {
+      var top = section.offsetTop - 120;
+      if (window.pageYOffset >= top) {
         current = section.getAttribute('id');
       }
     });
@@ -88,13 +114,100 @@
 
   window.addEventListener('scroll', updateActiveNav, { passive: true });
 
-  // ===== Scroll Reveal Animation =====
-  const observerOptions = {
-    threshold: 0.15,
-    rootMargin: '0px 0px -40px 0px',
+  // ============================================================
+  //  Mobile Menu
+  // ============================================================
+  var menuBtn = document.querySelector('.mobile-menu-btn');
+  var navLinks = document.querySelector('.nav-links');
+
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      navLinks.classList.toggle('active');
+      menuBtn.classList.toggle('open');
+    });
+
+    // Close menu on link click
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('active');
+        menuBtn.classList.remove('open');
+      });
+    });
+
+    // Close menu on outside click (use pointerdown for better mobile response)
+    document.addEventListener('pointerdown', function (e) {
+      if (!menuBtn.contains(e.target) && !navLinks.contains(e.target)) {
+        navLinks.classList.remove('active');
+        menuBtn.classList.remove('open');
+      }
+    });
+  }
+
+  // ============================================================
+  //  Contact Form (Formspree)
+  // ============================================================
+  var contactForm = document.getElementById('contactForm');
+  var formSubmit = document.getElementById('formSubmit');
+  var toast = document.getElementById('toast');
+
+  function showToast(message, type) {
+    toast.textContent = message;
+    toast.className = 'toast ' + (type || '');
+    // Force reflow to restart transition
+    void toast.offsetWidth;
+    toast.classList.add('show');
+
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 4000);
+  }
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Set loading state
+      formSubmit.classList.add('loading');
+      formSubmit.disabled = true;
+
+      var formData = new FormData(contactForm);
+
+      fetch(contactForm.getAttribute('action'), {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Accept: 'application/json',
+        },
+      })
+        .then(function (response) {
+          if (response.ok) {
+            showToast('Message sent successfully! / 消息发送成功！', 'success');
+            contactForm.reset();
+          } else {
+            throw new Error('Form submission failed');
+          }
+        })
+        .catch(function () {
+          showToast('Failed to send. Please try email directly. / 发送失败，请直接邮箱联系。', 'error');
+        })
+        .finally(function () {
+          formSubmit.classList.remove('loading');
+          formSubmit.disabled = false;
+        });
+    });
+  }
+
+  // ============================================================
+  //  Scroll Reveal Animation
+  // ============================================================
+  var observerOptions = {
+    threshold: 0.12,
+    rootMargin: '0px 0px -30px 0px',
   };
 
-  const observer = new IntersectionObserver(function (entries) {
+  var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('animate-in');
@@ -103,31 +216,34 @@
     });
   }, observerOptions);
 
-  // Observe animate targets
-  const animTargets = document.querySelectorAll(
-    '.skill-card, .timeline-content, .lang-item, .interest-card, .contact-card, .about-content'
+  var animTargets = document.querySelectorAll(
+    '.skill-card, .timeline-content, .lang-item, .interest-card, .contact-card, .about-content, .contact-form'
   );
   animTargets.forEach(function (el) {
     observer.observe(el);
   });
 
-  // ===== Photo Upload Handler =====
-  const photoPlaceholder = document.getElementById('photoPlaceholder');
+  // ============================================================
+  //  Photo Upload Handler
+  // ============================================================
+  var photoPlaceholder = document.getElementById('photoPlaceholder');
   if (photoPlaceholder) {
-    // Allow click to upload photo (replace placeholder)
+    photoPlaceholder.title = '点击上传照片 / Click to upload photo';
+    photoPlaceholder.style.cursor = 'pointer';
+
     photoPlaceholder.addEventListener('click', function () {
-      const input = document.createElement('input');
+      var input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
       input.style.display = 'none';
       document.body.appendChild(input);
 
       input.addEventListener('change', function () {
-        const file = input.files[0];
+        var file = input.files[0];
         if (file) {
-          const reader = new FileReader();
+          var reader = new FileReader();
           reader.onload = function (e) {
-            const img = document.createElement('img');
+            var img = document.createElement('img');
             img.src = e.target.result;
             img.alt = '袁闻骏 Donovan Yuan';
             photoPlaceholder.innerHTML = '';
@@ -140,9 +256,5 @@
 
       input.click();
     });
-
-    // Show tooltip hint
-    photoPlaceholder.title = '点击上传照片 / Click to upload photo';
-    photoPlaceholder.style.cursor = 'pointer';
   }
 })();

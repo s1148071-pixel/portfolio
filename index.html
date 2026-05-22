@@ -9,6 +9,10 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
   <title>袁闻骏 Donovan Yuan | AI Application Developer</title>
+
+  <!-- FOUC prevention: hide english text before CSS loads -->
+  <style>body .en{display:none}body.lang-en .en{display:revert}body.lang-en .zh{display:none}</style>
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +28,10 @@
         <li><a href="#education" data-nav="education"><span class="zh">教育</span><span class="en">Education</span></a></li>
         <li><a href="#experience" data-nav="experience"><span class="zh">经历</span><span class="en">Experience</span></a></li>
         <li><a href="#contact" data-nav="contact"><span class="zh">联系</span><span class="en">Contact</span></a></li>
-        <li><button id="langToggle" class="lang-toggle" title="Switch Language">中</button></li>
+        <li class="nav-controls">
+          <button id="themeToggle" class="theme-toggle" title="Toggle dark/light mode" aria-label="Toggle dark mode">🌙</button>
+          <button id="langToggle" class="lang-toggle" title="Switch Language">中</button>
+        </li>
       </ul>
       <button class="mobile-menu-btn" aria-label="Menu">
         <span></span><span></span><span></span>
@@ -255,6 +262,41 @@
         <span class="zh">联系方式</span>
         <span class="en">Contact</span>
       </h2>
+
+      <!-- Contact Form -->
+      <div class="contact-form-section">
+        <form id="contactForm" class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div class="form-group">
+            <label for="formName">
+              <span class="zh">姓名</span>
+              <span class="en">Name</span>
+            </label>
+            <input type="text" id="formName" name="name" required placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label for="formEmail">
+              <span class="zh">邮箱</span>
+              <span class="en">Email</span>
+            </label>
+            <input type="email" id="formEmail" name="email" required placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label for="formMessage">
+              <span class="zh">留言</span>
+              <span class="en">Message</span>
+            </label>
+            <textarea id="formMessage" name="message" required placeholder="Your message here..."></textarea>
+          </div>
+          <button type="submit" class="form-submit" id="formSubmit">
+            <span class="spinner"></span>
+            <span class="submit-text">
+              <span class="zh">发送消息</span>
+              <span class="en">Send Message</span>
+            </span>
+          </button>
+        </form>
+      </div>
+
       <div class="contact-grid">
         <a href="mailto:2389997269@qq.com" class="contact-card">
           <div class="contact-icon">📧</div>
@@ -292,6 +334,9 @@
       <p>&copy; 2026 袁闻骏 Donovan Yuan. <span class="zh">保留所有权利。</span><span class="en">All rights reserved.</span></p>
     </div>
   </footer>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast"></div>
 
   <script src="js/main.js"></script>
 </body>
